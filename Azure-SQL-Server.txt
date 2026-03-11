@@ -1,0 +1,66 @@
+Database info:
+	Database JDBC URL [jdbc:sqlserver://302-demo-sql-server.database.windows.net:1433;concatNullYieldsNull=ON;quotedIdentifier=ON;connectRetryInterval=10;connectRetryCount=1;maxResultBuffer=-1;sendTemporalDataTypesAsStringForBulkCopy=true;delayLoadingLobs=true;useFmtOnly=false;vectorTypeSupport=v1;cacheBulkCopyMetadata=false;bulkCopyForBatchInsertAllowEncryptedValueModifications=false;bulkCopyForBatchInsertTableLock=false;bulkCopyForBatchInsertKeepNulls=false;bulkCopyForBatchInsertKeepIdentity=false;bulkCopyForBatchInsertFireTriggers=false;bulkCopyForBatchInsertCheckConstraints=false;bulkCopyForBatchInsertBatchSize=0;useBulkCopyForBatchInsert=false;cancelQueryTimeout=-1;sslProtocol=TLS;calcBigDecimalPrecision=false;useDefaultJaasConfig=false;jaasConfigurationName=SQLJDBCDriver;statementPoolingCacheSize=0;serverPreparedStatementDiscardThreshold=10;enablePrepareOnFirstPreparedStatementCall=false;fips=false;socketTimeout=0;authentication=NotSpecified;authenticationScheme=nativeAuthentication;xopenStates=false;datetimeParameterType=datetime2;sendTimeAsDatetime=true;replication=false;trustStoreType=JKS;trustServerCertificate=false;TransparentNetworkIPResolution=true;iPAddressPreference=IPv4First;serverNameAsACE=false;sendStringParametersAsUnicode=true;selectMethod=direct;responseBuffering=adaptive;queryTimeout=-1;packetSize=8000;multiSubnetFailover=false;loginTimeout=30;lockTimeout=-1;lastUpdateCount=true;useDefaultGSSCredential=false;hostNameInCertificate=*.database.windows.net;prepareMethod=prepexec;encrypt=true;disableStatementPooling=true;databaseName=302demoDB;columnEncryptionSetting=Disabled;applicationName=Microsoft JDBC Driver for SQL Server;applicationIntent=readwrite;]
+	Database driver: Microsoft JDBC Driver 13.2 for SQL Server
+	Database dialect: SQLServerDialect
+	Database version: 17.0
+	Default catalog/schema: 302demoDB/dbo
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: 128
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+
+Azure SQL
+
+	Create Free Azure Account
+		https://azure.microsoft.com/free/						
+	
+	Azure Portal: (https://portal.azure.com/#home)
+		In Azure Portal
+			Create a resource → Databases → SQL Database
+				Fill in:
+					Subscription → Free Trial		Azure subscription 1
+					Resource Group → Create new 	demo-app
+					Database Name → demoDB			302demoDB
+					Server → Create new
+						Server Name → e.g., 		302-demo-sql-server
+						Admin login → 				adminuser
+						Password → 					VeryStrongPass3721!
+						Location → nearest to you
+						Choose Compute + Storage → Basic tier (cheapest, enough for learning)
+						Click Review + Create → Create
+	
+			Configure Firewall for Local Access
+				Azure Portal, on the left menu, click “All resources”
+					Find your SQL Server (not the database) → e.g., 302-demo-sql-server
+					Click on it
+					
+					Open Networking Settings
+					In the left-hand menu of the SQL Server page, click:
+					Networking
+					
+					public access > selected network > Firewall rules > 
+					Add your client IPv4 address(76.69.51.166)			the address 76.69.51.166 is auto detected
+						Rule name:	302_xps_laptop				Start IPv4 addess: 76.69.51.166		End IPv4 address: 76.69.51.166
+						Save
+					
+					This allows your local machine to connect to the Azure SQL Server.	
+		
+			You can now connect from Spring Boot or SSMS using:
+			
+			Server: 302-demo-sql-server.database.windows.net
+			Login: adminuser
+			Password: VeryStrongPass3721!
+			Database: demoDB		
+
+Use Azure Portal Query Editor
+	Go to Azure Portal
+	Open your SQL Database
+	Click Query editor (preview) on the left menu
+	Login with:
+		SQL authentication username:  adminuser		Password: VeryStrongPass3721!
+	You’ll see a SQL command window
+	Now paste your INSERT statements and click Run.
+	
+	

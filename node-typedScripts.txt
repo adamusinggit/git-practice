@@ -1,0 +1,1258 @@
+========================================================================================
+Node.js is an open-source, cross-platform environment 
+that allows you to run JavaScript outside a web browser.
+
+Node.js, jascript online complier:
+	https://onecompiler.com/javascript
+	
+========================================================================================
+VS Code
+	Open Chat:					Ctrl + Alt + I
+	Show all Commands 			Ctrl + Shift + P		// Opens Command Palette
+														// just type something, then select the command
+	Show Explorer				Ctrl + Shift + E		// Explorer (file list)
+	Open Settings:				Ctrl + ,				// Opens Settings UI (settings.json)
+	Save file					Ctrl + S				// Saves file
+	Open terminal:				Ctrl + `				// Open terminal
+	Open Extensions Panel		Ctrl + Shift + X		// Open Extensions Panel
+		search and install "GitHub Copilot Chat" (from github.com)
+
+
+	Open Your Frontend Project
+		Navigate to your frontend folder:
+			cd C:\dev\eclipseworkspace\demo\frontend
+			code .
+
+			This opens the folder in VS Code.
+
+	Setting.json - c:>users>ming>AppData>Roaming>code>user{} settings.json
+					is global VS Code user settings file
+					Ctrl + Shift + P opens the Command Palette, from there, choose the command to open settings.
+					search: Preferences: Open User Settings (JSON),then press Enter, Now it opens: settings.json
+	
+	User and Workspace tab in Setting:
+		User: This is saved for every project you open on your computer.
+		Workspace: This is saved only for the specific folder you are working in.
+
+	In VS Code, settings are automatically saved the moment you change them! 
+	You don’t need to click a "Save" or "Apply" button.
+											
+			Shortcut				What It Does
+			Ctrl + Shift + P		Opens Command Palette
+			Preferences: 			Open Settings (JSON)	Opens settings.json
+			Ctrl + ,				Opens Settings UI
+			Ctrl + S				Saves file				
+
+	If Copilot disappears again in VS Code, the quick checklist is:	
+		Ctrl + Shift + P → “Copilot: Enable”	
+		Check Extensions panel → make sure GitHub Copilot is enabled
+		Sign in again if needed
+		Reload window (Ctrl + Shift + P → “Reload Window”)						
+
+	Debug Node + TypeScript in VS Code
+		1. Make Sure You Installed Source Maps
+			tsconfig.json:			
+			{
+			  "compilerOptions": {
+			    "sourceMap": true
+			  }
+			}
+			
+		2. Create launch.json (if launch.json is already created, Ctrl + Shift + P to open it)
+			In VS Code:
+				Click Run and Debug
+				Click Create a launch.json file
+				Choose Node.js:				
+					{
+					  "version": "0.2.0",
+					  "configurations": [
+					    {
+					      "type": "node",
+					      "request": "launch",
+					      "name": "Debug Node (TS)",
+					      "program": "${workspaceFolder}/dist/server.js",
+					      "preLaunchTask": "npm: build",
+					      "outFiles": ["${workspaceFolder}/dist/**/*.js"]
+					    }
+					  ]
+					}
+				
+				Important:
+					program must point to compiled JS (not .ts)
+					outFiles must match your dist folder	
+					
+		3. Add Breakpoints
+			in src/server.ts, set breakpoints. Red dots will appear.
+			
+		4. Start Debugging
+		
+		5. How to see if Debugger is Running:
+			A. Top Debug Toolbar Appears
+			B. Bottom Status Bar Turns Orange
+			C. Run and Debug Panel Shows “Running”
+				"CALL STACK" should have something
+				
+		6. How to stop Debugger:
+			Method 1 (Easiest)
+				Click the ⏹ Stop button in the top debug toolbar.		
+			Method 2
+				Press: Shift + F5
+			Method 3
+				In Run and Debug panel, click the red square ⏹		
+		
+		7. Make Debug Mode Auto-Reload
+			Ctrl + Shift + P, 'Open launch.json'
+			change to:
+				{
+				  "version": "0.2.0",
+				  "configurations": [
+				    {
+				      "name": "Debug with Nodemon",
+				      "type": "node",
+				      "request": "launch",
+				      "runtimeExecutable": "nodemon",
+				      "program": "${workspaceFolder}/src/server.ts",
+				      "runtimeArgs": ["--exec", "ts-node"],
+				      "console": "integratedTerminal",
+				      "restart": true,
+				      "internalConsoleOptions": "neverOpen"
+				    }
+				  ]
+				}						
+			Now when you Start Debug, it runs:
+				nodemon --exec ts-node src/server.ts
+			So:
+				Save file
+				Nodemon restarts
+				Debugger stays attached
+				Breakpoints still work
+				No manual restart needed
+
+			if debugger not working properly:
+			
+				Option 1 — Keep nodemon.json, simplify launch.json
+					Change your launch.json to:
+						{
+						  "version": "0.2.0",
+						  "configurations": [
+						    {
+						      "name": "Debug with Nodemon",
+						      "type": "node",
+						      "request": "launch",
+						      "runtimeExecutable": "nodemon",
+						      "program": "${workspaceFolder}/src/server.ts",
+						      "console": "integratedTerminal",
+						      "restart": true,
+						      "internalConsoleOptions": "neverOpen"
+						    }
+						  ]
+						}
+				
+					Explanation:
+						Remove runtimeArgs.
+						nodemon.json already knows to run ts-node ./src/server.ts.
+						Debugger attaches to that process.
+						
+					Test: Add a console.log("DEBUG TEST") in server.ts → save → nodemon restarts → you should see it immediately.
+				
+				Option 2 — Delete nodemon.json, configure everything in launch.json
+					Delete nodemon.json.
+					Launch.json:
+					{
+					  "version": "0.2.0",
+					  "configurations": [
+					    {
+					      "name": "Debug TS Directly",
+					      "type": "node",
+					      "request": "launch",
+					      "runtimeExecutable": "npx",
+					      "runtimeArgs": [
+					        "nodemon",
+					        "--watch",
+					        "src",
+					        "--exec",
+					        "ts-node",
+					        "src/server.ts"
+					      ],
+					      "console": "integratedTerminal",
+					      "restart": true,
+					      "internalConsoleOptions": "neverOpen"
+					    }
+					  ]
+					}
+					
+					No nodemon.json is read.	
+					Debugger runs exactly what you want.
+					Save server.ts → auto-reload → breakpoints still work.			
+			
+	VS Code Debug + Nodemon + TypeScript Cheat Sheet
+		1. Run & Debug
+			Open debug panel: Click Run and Debug (left sidebar) or Ctrl+Shift+D
+			Start debugging: F5 (select your config, e.g., Debug with Nodemon)
+			Stop debugging: Shift+F5 or ■ Stop in toolbar
+			Restart debugging: Ctrl+Shift+F5 or ⟳ Restart in toolbar
+			
+			💡 Tip: Use nodemon with ts-node to auto-reload .ts files without restarting debug manually.
+		
+		2. Breakpoints
+			Toggle a breakpoint: Click the red dot in gutter or F9
+			Disable / enable all breakpoints: Ctrl+Shift+F9 (Windows) / Cmd+Shift+F9 (Mac)
+			Conditional breakpoint: Right-click red dot → Add Condition → enter JS expression
+			Logpoint (no pause, just console log): Right-click red dot → Add Logpoint → e.g., Age incremented: {user.age}
+			
+			💡 Breakpoints survive disable/enable — no need to remove them.
+		
+		3. Step Execution
+			Action	Shortcut
+			Step Over	F10
+			Step Into	F11
+			Step Out	Shift+F11
+			Continue	F5
+			
+		4. Debug Console / Inspect
+			Debug console: Watch variables & run JS on the fly (Ctrl+Shift+Y)
+			Watch variables: Add variable in WATCH panel
+			Call stack: Inspect where your code is paused
+			Inline values: Hover over variable during pause
+		
+		5. Hot Reload (nodemon + ts-node)
+			Recommended setup:
+			nodemon.json
+				{
+				  "watch": ["src"],
+				  "ext": "ts",
+				  "exec": "ts-node ./src/server.ts"
+				}
+			
+			Save .ts → nodemon auto restarts
+			Debugger stays attached → breakpoints still work
+			No need to restart manually
+		
+		6. Axios / REST Debug
+			Intercept requests: Use console.log() in Node.js route handlers
+			Inspect axios response:
+				axios.get('http://localhost:8080/api/users/1001')
+				  .then(res => {
+				      console.log(res.status, res.data); // debug here
+				  })
+				  .catch(err => console.error(err));
+			
+			Debug frontend calls: Pause in server.ts or inspect browser network tab
+		
+		7. Common Problems & Fixes
+			Problem	Fix
+			Nodemon runs dist/server.js instead of src/server.ts	Check nodemon.json → exec: ts-node ./src/server.ts
+			Breakpoints not hit	Ensure Enable All Breakpoints (Ctrl+Shift+F9)
+			Console.log changes ignored	Make sure nodemon is watching correct folder (src)
+			Debugger not attaching	Use "console": "integratedTerminal" in launch.json
+			8️⃣ Useful launch.json (nodemon + ts-node)
+			{
+			  "version": "0.2.0",
+			  "configurations": [
+			    {
+			      "name": "Debug with Nodemon",
+			      "type": "node",
+			      "request": "launch",
+			      "runtimeExecutable": "nodemon",
+			      "program": "${workspaceFolder}/src/server.ts",
+			      "console": "integratedTerminal",
+			      "restart": true,
+			      "internalConsoleOptions": "neverOpen"
+			    }
+			  ]
+			}
+			
+			✅ Save & run → breakpoints + hot reload + REST inspection ready.			
+												
+========================================================================================						
+Azure SQL
+
+	Create Free Azure Account
+		https://azure.microsoft.com/free/						
+	
+	Azure Portal: (https://portal.azure.com/#home)
+		In Azure Portal
+			Create a resource → Databases → SQL Database
+				Fill in:
+					Subscription → Free Trial		Azure subscription 1
+					Resource Group → Create new 	demo-app
+					Database Name → demoDB			302demoDB
+					Server → Create new
+						Server Name → e.g., 		302-demo-sql-server
+						Admin login → 				adminuser
+						Password → 					VeryStrongPass3721!
+						Location → nearest to you
+						Choose Compute + Storage → Basic tier (cheapest, enough for learning)
+						Click Review + Create → Create
+	
+			Configure Firewall for Local Access
+				Azure Portal, on the left menu, click “All resources”
+					Find your SQL Server (not the database) → e.g., 302-demo-sql-server
+					Click on it
+					
+					Open Networking Settings
+					In the left-hand menu of the SQL Server page, click:
+					Networking
+					
+					public access > selected network > Firewall rules > 
+					Add your client IPv4 address(76.69.51.166)			the address 76.69.51.166 is auto detected
+						Rule name:	302_xps_laptop				Start IPv4 addess: 76.69.51.166		End IPv4 address: 76.69.51.166
+						Save
+					
+					This allows your local machine to connect to the Azure SQL Server.	
+		
+			You can now connect from Spring Boot or SSMS using:
+			
+			Server: 302-demo-sql-server.database.windows.net
+			Login: adminuser
+			Password: YourPassword
+			Database: demoDB		
+				
+	Connect from Spring Boot
+		In your Spring Boot application.properties:
+			spring.datasource.url=jdbc:sqlserver://<SERVER_NAME>.database.windows.net:1433;database=<DB_NAME>;encrypt=true;trustServerCertificate=false;hostNameInCertificate=*.database.windows.net;loginTimeout=30;
+			spring.datasource.username=<ADMIN_USER>
+			spring.datasource.password=<YOUR_PASSWORD>
+			spring.jpa.hibernate.ddl-auto=update
+			spring.jpa.show-sql=true
+			spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.SQLServerDialect
+		
+		Replace:
+			<SERVER_NAME> → demo-sql-server
+			<DB_NAME> → demoDB
+			<ADMIN_USER> → adminuser
+			<YOUR_PASSWORD> → your password				
+				
+	Test Connection
+			Run Spring Boot
+			It should create tables automatically if you have JPA entities
+			Check Azure portal → Query editor → verify tables created
+		
+			Optional: Connect Locally with SQL Tools
+				SQL Server Management Studio (SSMS) or Azure Data Studio
+				Use the same server name and login/password
+				You can see your tables, run queries
+				
+				
+========================================================================================
+Spring Boot
+
+	Big Difference jakarta.persistence and org.springframework.data.annotatio
+	
+		Feature						jakarta.persistence				spring-data annotation
+		-------------------------------------------------------------------------
+		Standard					✅ Yes (JPA spec)				❌ No (Spring-specific)
+		Works with Hibernate		✅ Yes							⚠ Not ideal
+		Relational DB				✅ Correct choice				❌ Not recommended
+		MongoDB / NoSQL				❌ No							✅ Yes
+
+	Disable Script Initialization (Very Likely Fix)
+		Spring Boot sometimes tries to auto-run:
+			schema.sql
+			data.sql
+		If you don’t have those files, it can crash.
+		
+		Add this to application.properties:
+			spring.sql.init.mode=never
+			This disables auto SQL script execution.
+			
+	Lombok @RequiredArgsConstructor		
+		a. Make sure Eclipse actually recognizes Lombok
+			Even if Maven downloaded Lombok, Eclipse itself must be patched via the Lombok installer to understand @RequiredArgsConstructor.
+		b. Inside Eclipse:
+			Right-click your project → Properties → Java Compiler → Annotation Processing
+			Enable:
+			Enable project specific settings 	✅
+			Enable annotation processing 		✅
+			Enable processing in editor 		✅
+			Go to Factory Path tab → make sure the Lombok jar is listed there.
+			If not, click Add External JARs, select the Lombok jar from Maven repository (.m2/repository/org/projectlombok/lombok/...)
+		
+		c. Clean & rebuild project
+			Maven: clean install
+			
+		d. Verify @RequiredArgsConstructor works
+			java -jar "C:\Users\user\.m2\repository\org\projectlombok\lombok\1.18.30\lombok-1.18.30.jar"
+		
+		@Service
+		@RequiredArgsConstructor
+		public class UserServiceImpl implements UserService {
+		
+		    private final UserRepository userRepository;
+		
+		    @Override
+		    public UserResponseDTO createUser(UserRequestDTO request) {
+		        ...
+		    }
+		}
+		
+		// Lombok @RequiredArgsConstructor		- minimal boilerplate
+		// Lombok generates the constructor automatically
+		// you can add constructor mannually
+		// equivalant to:
+		
+		@Service
+		public class UserServiceImpl implements UserService {
+		
+		    private final UserRepository userRepository;
+		    private final UserDetailRepository userDetailRepository;
+		    private final PayRepository payRepository;
+		
+		    @Override
+		    public UserResponseDTO createUser(UserRequestDTO request) {
+		        ...
+		    }
+		}
+		
+		Note:
+			@Autowired field injection does not work with final.
+			remove final is not recommanded.
+
+	Repository
+		All repositories are JpaRepository<Entity, Long> in the project — simple, no boilerplate SQL needed.
+		In a real system, you could use @OneToOne or @OneToMany to join User → UserDetail → Pay. 
+		Right now, our service layer joins manually, which is easier for learning and keeps DTO mapping simple.
+		
+		You can extend JpaRepository with custom queries later using JPQL or @Query annotations.	
+
+	JPQL:
+		SQL:
+			SELECT u.userid, u.name,
+			       d.department, d.title,
+			       p.salary, p.rrsp, p.deduction
+			FROM users u
+			LEFT JOIN user_details d ON u.userid = d.userid
+			LEFT JOIN pay p ON u.userid = p.userid
+			WHERE u.userid = ?
+		
+		written in JPQL:
+		    @Query("""													// """ is since Java 15+
+		        SELECT new com.example.demo.dto.FullUserResponseDTO(
+		            u.userid,
+		            u.name,
+		            d.department,
+		            d.title,
+		            p.salary,
+		            p.rrsp,
+		            p.deduction
+		        )
+		        FROM User u
+		        LEFT JOIN u.userDetail d
+		        LEFT JOIN u.pay p
+		        WHERE u.userid = :userid
+		    """)
+		    FullUserResponseDTO findFullUserById(@Param("userid") Long userid);
+
+		Query Type					Repository Annotation						Notes
+		----------------------------------------------------------------------------------------------------
+		Derived Method				Method name findByX							Easy for simple queries
+		JPQL						@Query("SELECT ...")						Works with entities
+		Native SQL					@Query(..., nativeQuery = true)				Direct DB table access
+		Modifying					@Modifying									Update / delete / insert
+		Pagination/Sorting			Pageable									Pageable / Sorted results
+
+	Install Lombok:
+		Step 1 — Find the Lombok jar
+		Step 2 — Run the installer with full path
+			java -jar "C:\Users\ming\.m2\repository\org\projectlombok\lombok\1.18.30\lombok-1.18.30.jar"
+		Step 3 — Lombok installer GUI
+			The GUI will open and detect your Eclipse installation (e.g., C:\Eclipse\jee-2025-12\eclipse)
+			Click Install / Update → Done
+		Restart Eclipse
+		Step 4 — Verify
+		Eclipse → Project → Properties → Java Compiler → Annotation Processing → enabled
+		Eclipse → Project → Clean
+		
+		Build the project → @RequiredArgsConstructor errors should disappear	
+
+	@Transactional
+
+		Place							Use case						Notes
+		---------------------------------------------------------------------------------------------------
+		Service class / method			Standard practice				Covers multiple repository calls in a single transaction. 
+																		Can be on the class (all methods) or specific method.
+
+		Repository interface / method	Only for modifying 				Rarely needed, usually better to put @Transactional 
+										queries 						on the service method that calls it.
+										(@Modifying)					
+						
+	issue:
+		Jackson (the JSON serializer) tries to traverse it and hits the maximum nesting depth (500) 
+		→ your HttpMessageNotWritableException.
+
+		solution:
+			Option 1 — Use DTOs (Recommended)
+				Instead of returning User entity directly, create a DTO.
+				Then map the entity to DTO in your service.
+				Return FullUserResponseDTO from your controller instead of User.
+				This avoids cyclic references entirely.
+				
+			Option 2 — Use @JsonManagedReference / @JsonBackReference
+				@OneToOne
+				@JoinColumn(name = "userid")
+				@JsonBackReference
+				private User user;
+				
+				@OneToOne(mappedBy = "user", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+				@JsonManagedReference
+				private UserDetail userDetail;
+				
+				@OneToOne(mappedBy = "user", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+				@JsonManagedReference
+				private Pay pay;				
+
+			always return DTOs from REST controllers.
+				Page<User> → Page<DTO>
+				
+				Controllers → DTO
+				Services → map entities to DTOs
+				No direct entity exposure
+				This avoids cyclic JSON
+
+========================================================================================
+Banking / payroll / insurance systems are structured:
+
+		com.example.demo
+		│
+		├── controller									// Controller contains zero business logic
+		│     └── UserController.java
+		│
+		├── service										// Service Layer. Business logic
+		│     ├── UserService.java
+		│     └── impl/UserServiceImpl.java
+		│
+		├── repository									// Repository Layer. Repositories contain zero business logic.
+		│     ├── UserRepository.java					// repository usually return a DTO object; use JPQL
+		│     ├── UserDetailRepository.java				// @Query("select (new DTO obj) from obj1 left join obj2 where ..")
+		│     └── PayRepository.java					// DTO must have a matching constructor
+		│
+		├── entity										// Database Layer.
+		│     ├── User.java								// mapping. @OneToOne, @OneToMany, ...
+		│     ├── UserDetail.java
+		│     └── Pay.java
+		│
+		├── dto											// DTO Layer. Never expose Entity directly in controller.
+		│     ├── UserRequestDTO.java					// use DTO Projection Query (Enterprise Style)
+		│     ├── UserResponseDTO.java					// getters only (no setters needed for read-only DTO)
+		│     └── FullUserResponseDTO.java
+		│
+		└── common
+		      └── ApiResponse.java						// API Response Wrapper (Enterprise Standard)
+	      
+Controller  →  Service  →  Repository  →  Database
+	                  ↓
+	                 DTO
+	                  ↓
+	          ApiResponse Wrapper
+          
+Real Banking Practice:
+	In real payroll systems:
+	Entities are often NOT returned directly
+	DTO projection is used
+	Only required columns are selected
+	JOIN queries are optimized
+	Pagination added for search endpoints
+
+Advanced Upgrade (Next Level)
+
+more realistic architecture, next we can:
+
+	Add Pagination (Pageable)
+	Add Search by department
+	Add Native SQL instead of JPQL
+	Add QueryDSL (used in large systems)
+	Add Transaction management
+	Add Audit trail
+         
+========================================================================================
+Use Node Version Manager (nvm) for Windows
+	nvm lets you have multiple Node versions installed and switch between them easily.
+
+	1.Install nvm for Windows
+		https://github.com/coreybutler/nvm-windows/releases
+		Download nvm-setup.exe
+		Install it (choose a separate folder, e.g., C:\nvm)
+
+		Note: nvm for Windows works only for Node versions installed via nvm.
+		
+		installed nvm in: C:\nvm
+		Symlink folder: C:\nvm\nodejs
+		added C:\nvm into Path 
+			(Control Panel->System->Advanced system settings ->System Properties->Environment Variables->Path) 
+		nvm --version
+			got: 1.2.2
+			
+	2️.Install a New Node Version with nvm
+		Open a new Command Prompt:
+		nvm list
+			You’ll see something like:
+			* 18.14.2 (Currently in use)
+		Install a newer version (e.g., v20 LTS)
+			nvm install 20.5.1
+				Downloading node.js version 20.5.1 (64-bit)...
+				Extracting node and npm...
+				Complete				
+			Switch Node version
+			nvm use 20.5.1
+
+		nvm -v			// 1.2.2
+		nvm list		// check installed node versions
+		nvm use 20.5.1	// change node version
+		
+		node -v			// v20.5.1
+		npm -v			// 9.8.0
+
+	3️.Keep Your Old Version
+		You can switch back anytime:
+			nvm use 18.14.2
+
+		Both versions coexist safely.
+
+	4️.Optional: Make a Version Default
+		nvm alias default 20.5.1
+		Next time you open a terminal, Node 20 will be used by default.
+		
+=========================================================================	
+Java 17 + Spring Boot and Node + npm via nvm on system now.
+
+========================================================================	
+simple full-stack project: 
+Spring Boot backend + Node + TypeScript frontend. I’ll give a clear step-by-step guide:
+
+Step 1 -- Create a frontend fold inside the SpringBoot project
+	mkdir C:\dev\eclipseworkspace\demo\frontend
+
+Step 2 — Initialize Node + TypeScript project
+	Inside frontend:
+		npm init -y				// This creates a package.json file.
+
+	Install TypeScript locally:
+		npm install typescript --save-dev
+	
+	Create a tsconfig.json:
+		npx tsc --init			// This generates TypeScript compiler options.
+		You can leave defaults for now.
+
+	Install ts-node for running TS directly:  (Optional)
+		npm install ts-node --save-dev
+
+Step 3 — Install basic frontend tools
+	If you want a minimal frontend with live server, you can install:
+
+		npm install express
+		npm install @types/express --save-dev
+
+		express → minimal Node server
+		@types/express → TypeScript types
+
+		Your folder structure will look like:
+
+		spring-boot-demo/
+  						src/
+  							frontend/
+    								package.json
+    								tsconfig.json
+    								node_modules/
+
+Step 4 — Create a simple frontend entry point
+	Inside frontend, create server.ts:
+		(CommonJS + require for runtime + import type for types is the correct combination)
+	
+		const express = require("express");
+		import type { Request, Response } from "express"; // only types
+		
+		const app = express();
+		const port = 3000;
+		
+		app.get("/", (req: Request, res: Response) => {
+		  res.send("Oh, my God from Node + TypeScript frontend!");
+		});
+		
+		app.listen(port, () => {
+		  console.log(`Frontend running at http://localhost:${port}`);
+		});
+		
+		app.listen(port, () => {
+		  console.log(`Frontend running at http://localhost:${port}`);
+		});
+
+Step 5 — Compile & Run TypeScript frontend
+	Compile TS (optional if using ts-node):
+		npx tsc			// This will generate a dist/server.js if outDir is set in tsconfig.json.
+	
+		note: 
+			if get error: npx tsc got error:server.ts:1:8 - error TS1295: 
+			ECMAScript imports and exports cannot be written in a CommonJS file under 'verbatimModuleSyntax'...
+			
+			Option 1 — Keep ESM syntax (import)			
+			
+			Option 2 — Switch to CommonJS syntax
+				Change server.ts imports to Node style:
+				
+			Install Correct Dev Dependencies - Install Node type definitions
+				npm install --save-dev @types/node @types/express
+
+			Install Express types
+				npm install --save-dev @types/express
+				
+			Install nodemon	(Nodemon will watch all .ts files in src/)
+				npm install --save-dev nodemon		// check: npx nodemon -v
+				nodemon.json:	(put it in frontend folder)
+					{
+					  "watch": ["src"],
+					  "ext": "ts",
+					  "exec": "ts-node ./src/server.ts"
+					}
+					
+					change package.json with:
+					  "scripts": {
+						"dev": "nodemon --watch src --ext ts --exec ts-node src/server.ts",
+					  },
+					  
+			auto-refresh browser		  
+				If you want the browser to reload automatically:
+				
+				Install livereload and connect-livereload:
+					npm install --save-dev livereload connect-livereload
+				
+				Modify server.ts:
+					const livereload = require("livereload");
+					const connectLivereload = require("connect-livereload");
+					
+					const liveServer = livereload.createServer();
+					liveServer.watch(__dirname + "/src");
+					
+					// Add middleware for livereload
+					app.use(connectLivereload());
+				
+				Now when you edit .ts files and save, the browser refreshes automatically.					  
+					  				
+	Run in frontend with ts-node:
+		npx ts-node server.ts
+
+	auto re-load (run in frontend):
+		npm install		// once packages changes and config files changes
+		npm run dev 	// never stop this terminal unless you want to completely shut down the server
+	
+	Open browser: http://localhost:3000
+		Should show:
+			Oh my God from Node + TypeScript frontend!
+
+** Typical project structure:
+
+	spring-boot-demo/
+	├─ src/                  		← Spring Boot backend Java source
+	├─ frontend/
+	│  ├─ src/              	 	← All TypeScript source files here
+	│  │   ├─ server.ts
+	│  │   ├─ public/				public/ = like resources/static in Spring
+	│  │   │  	├─ index.html
+	│  │   │  	└─ hello.html
+	│  │   ├─ routes/
+	│  │   │   ├─ home.ts
+	│  │   │   └─ api.ts
+	│  │   └─ utils/
+	│  │       └─ helpers.ts
+	│  ├─ dist/             		 ← Compiled JavaScript files go here
+	│  │   └─ server.js
+	│  ├─ package.json				Comments inside package.json, any // or /* */ will break npm install.
+	│  ├─ tsconfig.json
+	|  ├─ nodemon.json
+	└─ pom.xml / build.gradle
+	
+** Development (fast, no JS compilation)
+
+	dev:
+		npm install	(once packages changes and config files changes)
+		npm run dev
+
+	If you just want to test your code quickly:
+		npx ts-node src/server.ts
+	
+		Runs your TypeScript directly, no JS output.
+		Great for development, fast iteration.
+	
+		Requires ts-node installed.
+	
+	browser refresh:	
+		npm install --save-dev @types/livereload @types/connect-livereload		
+	
+** Production / Build (compile to JS first)
+	
+	If you want to compile .ts → .js and run like a “real” Node app:
+		npx tsc
+	
+		This compiles all .ts files under src/ into dist/.
+		dist/ will be created automatically if it doesn’t exist.
+	
+		Folder structure inside src/ is mirrored in dist/.
+	
+		Then run the compiled JS:
+			node dist/server.js
+
+		This is the production-ready approach.
+
+** Typical Workflow for Real Projects
+
+		Task							Command
+			Quick test / dev				npx ts-node src/server.ts
+			Build all TS → JS				npx tsc
+			Run compiled JS					node dist/server.js
+			Watch files for dev				npx tsc --watch (optional)
+			Summary
+
+		For learning → npx ts-node src/server.ts is fine		
+		For production / real projects → use npx tsc then node dist/server.js
+		
+		Always keep .ts files in src/
+		
+		dist/ is generated automatically when compiling
+
+		npm run dev      # ts-node
+		npm run build    # tsc
+		npm run serve    # node dist/server.js
+
+** A professional, ready-to-use setup for:
+    Node + TypeScript frontend with auto-reload during development, plus build/serve scripts
+
+	package.json
+		{
+		  "name": "frontend",
+		  "version": "1.0.0",
+		  "main": "dist/server.js",
+		  "scripts": {
+		    "dev": "nodemon src/server.ts",   // Dev with auto-reload
+		    "build": "tsc",                   // Compile TS → JS
+		    "serve": "node dist/server.js"    // Run compiled JS
+		  },
+		  "dependencies": {
+		    "express": "^4.18.2"
+		  },
+		  "devDependencies": {
+		    "@types/express": "^4.17.17",
+		    "@types/node": "^20.5.1",
+		    "ts-node": "^10.9.1",
+		    "typescript": "^5.2.2",
+		    "nodemon": "^3.0.1"
+		  }
+		}
+
+		package.json
+		
+			dev (nodemon): 
+				This is ideal for development. 
+				By watching src and using ts-node, it gives you that "instant refresh" feel 
+				where your server restarts automatically whenever you save a file.
+			
+			build (tsc): 
+				This correctly compiles your TypeScript into JavaScript, 
+				which is the necessary step before you can deploy your code.
+			
+			serve (node): 
+				This runs your production-ready code from the dist folder.
+			
+			stop (taskkill): 
+				this acts as your "big red button" to force a clean slate if things hang.
+
+	Install nodemon:
+		npm install --save-dev nodemon
+			This watches your src/ folder for .ts changes
+			Automatically restarts your server whenever you edit a file
+			
+	Usage
+		Dev:
+			Start development server (auto-reload):
+	
+			npm run dev
+				Modify src/server.ts or any file in src/
+				Server restarts automatically
+				Stop anytime with Ctrl + C
+			
+		Product:
+			npm run build
+				Compiles all .ts → .js in dist/
+			Run production server:
+				npm run serve
+				Runs the compiled JS from dist/
+				Stop anytime with Ctrl + C
+				
+	Example server.ts (works with nodemon):
+		const express = require("express");
+		import type { Request, Response } from "express";
+		
+		const app = express();
+		const port = 3000;
+		
+		// Main route
+		app.get("/", (req: Request, res: Response) => {
+		  res.send("Hello from Node + TypeScript frontend with auto-reload!");
+		});
+		
+		// Another route
+		app.get("/hello", (req: Request, res: Response) => {
+		  res.send("Hello again!");
+		});
+		
+		app.listen(port, () => {
+		  console.log(`Frontend running at http://localhost:${port}`);
+		});
+
+	Benefits of this setup:
+
+		npm run dev → fast development with auto-restart
+		npm run build → clean compiled JS for production
+		npm run serve → run production server
+		Ctrl + C → always stops the server
+		
+		Clean separation: src/ for .ts, dist/ for .js				
+
+=============================================================================================
+backtick (`), single quotes(') and double quotes(")
+
+	backtick (`)
+		Multi-line Support
+			const html = `<html>
+			                <body>Hello</body>
+			              </html>`;
+	
+		String Interpolation (The "Glue")	
+			const greeting = `Hello, ${userName}. Welcome to the site.`;
+	
+		Fewer Escaping Nightmares
+			If your HTML contains quotes (e.g., <div class="container">), 
+			using double quotes for your string makes it hard to manage because you have to "escape" them like \". 
+			With backticks, you don't need to worry about the inner quotes at all.
+		
+	' (single quotes) and " (double quotes) 
+		are functionally identical. They are both used to define standard strings.
+		
+	Quote Type			Best Used For						Why?
+	-------------------------------------------------------------------------------------------------------
+	' (Single)			Standard strings, keys, paths		Clean, commonly accepted style.
+	" (Double)			JSON strings, HTML attributes		Better matches the standard JSON format.
+	` (Backtick)		Template literals					Multi-line, variables (${}), and embedded quotes.		
+		
+	not good:
+		const html = "<div class=\"container\">";
+		
+	good:
+		const html = '<div class="container">';
+		
+		
+==================================================================================================
+HTTP methods:
+
+	PUT:	create/update
+			
+			The entire resource is updated with the new data in the request body, 
+			which means that any fields not included in the request body 
+			will be overwritten with null or default values.
+			
+			create a new resource if it does not exist.
+			
+			calling the same PUT request multiple times will 
+			result in the same resource state on the server.		
+			
+	POST:	create
+
+			creating a new resource or adding a new entity
+			
+	PATCH:	update (a portion)
+	
+			partially update a resource. 
+			It is useful when you want to update only a few fields of a resource 
+			without replacing the entire resource.
+
+==================================================================================================
+node.js PDF libs
+
+	Library				Best Use Case				Key Characteristic
+	pdf-lib				General manipulation, merging, splitting, form filling.	TypeScript-first, robust, handles existing files well.
+	pdf-parse	Text extraction only.	Extremely fast, lightweight, read-only.
+	PDFKit	Creating complex PDFs from scratch (low-level).	Imperative API; great for vector graphics/custom layout.
+	Puppeteer	Converting HTML/CSS to PDF.	Uses a headless browser engine; best for high-fidelity web page rendering.
+
+	How to parse PDF files with Node.JS and TypeScript
+		https://www.youtube.com/watch?v=hQwOSHl2ttg
+	
+	 PDF.js, it's a commonly used JavaScript library that contains a lot of methods for PDF manipulation.
+	 
+	 Implementation using Express and Multer:
+		 The simple transfer of digital documents via HTTP.
+		 Multipart/form-data is a media type (or content type) used to encode binary data in HTTP requests. 
+		 HTTP request payloads structured as multipart/form-data include multiple parts, 
+		 each containing their own set of headers and their own unique contents.
+		 
+		 npm install express multer pdf-lib
+		 npm install --save-dev @types/express @types/multer @types/node
+	 
+	 Testing file uploads in Postman:
+	  	can be tricky because it requires setting the Content-Type correctly, which Postman usually handles automatically only if you use the right tab.
+
+		How to set up Postman correctly
+			Select the Request Type: Set your request method to POST.			
+			Enter the URL: http://localhost:3000/modify-pdf.			
+			Go to the 'Body' tab: Select the form-data option.			
+			Configure the Key:			
+				In the Key column, type pdf (this must match the upload.single('pdf') string in your server.js).
+				Hover over the row, and you will see a small dropdown menu appear 
+					on the right side of the "Key" input that says Text. Change this to File.
+				Select your file: Click the Select Files button that appears in the Value column 
+					and choose your PDF from your computer.
+					
+	 	When your API does res.send(Buffer.from(pdfBytes)), it is sending the file data back 
+	 	as the HTTP response body.
+	 	Postman simply shows you that response in its preview window. To actually see the change, 
+	 	you have to explicitly tell Postman to save that specific response body to your local disk.
+	 	
+	 	Save Response dropdown button (next to the "Send" button).
+
+		Select Save to a file.
+		Postman's Role: Postman simply shows you that response in its preview window. 
+		To actually see the change, you have to explicitly tell Postman to save that 
+		specific response body to your local disk.
+		
+	scheduler
+		npm install node-cron
+		
+==================================================================================================
+Node.js -- Reading files, Writting files
+	https://nodejs.org/en/learn/manipulating-files/reading-files-with-nodejs
+	https://nodejs.org/en/learn/manipulating-files/writing-files-with-nodejs
+
+	1. fs.readFile()
+		The simplest way to read a file in Node.js is to use the fs.readFile() method, 
+		passing it the file path, encoding and a callback function 
+		that will be called with the file data (and the error):
+	
+			CJS	- const fs = require('node:fs'); 
+			ESM - import fs from 'node:fs';
+		
+		import fs from 'node:fs';
+		fs.readFile('/Users/joe/test.txt', 'utf8', (err, data) => {
+		  if (err) {
+		    console.error(err);
+		    return;
+		  }
+		  console.log(data);
+		});
+
+	2. fs.readFileSync()
+		Alternatively, you can use the synchronous version fs.readFileSync():
+
+		import fs from 'node:fs';
+		try {
+		  const data = fs.readFileSync('/Users/joe/test.txt', 'utf8');
+		  console.log(data);
+		} catch (err) {
+		  console.error(err);
+		}
+
+	3. You can also use the promise-based fsPromises.readFile() method offered by the fs/promises module:
+
+		CJS
+			const fs = require('node:fs/promises');
+			async function example() {
+			  try {
+			    const data = await fs.readFile('/Users/joe/test.txt', { encoding: 'utf8' });
+			    console.log(data);
+			  } catch (err) {
+			    console.error(err);
+			  }
+			}
+			example();
+			
+		ESM
+			import fs from 'node:fs/promises';
+			try {
+			  const data = await fs.readFile('/Users/joe/test.txt', { encoding: 'utf8' });
+			  console.log(data);
+			} catch (err) {
+			  console.error(err);
+			}		
+		
+	All three of fs.readFile(), fs.readFileSync() and fsPromises.readFile() 
+	read the full content of the file in memory before returning the data.
+
+	This means that big files are going to have a major impact on your memory consumption 
+	and speed of execution of the program.
+
+	4. using streams (For big file, download first, then read using streams)
+		In this case, a better option is to read the file content using streams.
+
+		import fs from 'fs';
+		import { pipeline } from 'node:stream/promises';
+		import path from 'path';
+		const fileUrl = 'https://www.gutenberg.org/files/2701/2701-0.txt';
+		const outputFilePath = path.join(process.cwd(), 'moby.md');
+		
+		async function downloadFile(url, outputPath) {
+		  const response = await fetch(url);
+		  if (!response.ok || !response.body) {
+		    // consuming the response body is mandatory: https://undici.nodejs.org/#/?id=garbage-collection
+		    await response.body?.cancel();
+		    throw new Error(`Failed to fetch ${url}. Status: ${response.status}`);
+		  }
+		  const fileStream = fs.createWriteStream(outputPath);
+		  console.log(`Downloading file from ${url} to ${outputPath}`);
+		  await pipeline(response.body, fileStream);
+		  console.log('File downloaded successfully');
+		}
+		
+		async function readFile(filePath) {
+		  const readStream = fs.createReadStream(filePath, { encoding: 'utf8' });
+		  try {
+		    for await (const chunk of readStream) {
+		      console.log('--- File chunk start ---');
+		      console.log(chunk);
+		      console.log('--- File chunk end ---');
+		    }
+		    console.log('Finished reading the file.');
+		  } catch (error) {
+		    console.error(`Error reading file: ${error.message}`);
+		  }
+		}
+		
+		try {
+		  await downloadFile(fileUrl, outputFilePath);
+		  await readFile(outputFilePath);
+		} catch (error) {
+		  console.error(`Error: ${error.message}`);
+		}
+
+	Difference:
+	
+		1. readFile() — Async with Callback
+			Non-blocking. The rest of the code keeps running while the file is being read. Result is handled in a callback function.
+			javascriptconst fs = require('fs');
+			
+			fs.readFile('data.txt', 'utf8', (err, data) => {
+			    if (err) throw err;
+			    console.log(data);
+			});
+			
+			console.log('This runs BEFORE file is read');
+			Typical scenarios:
+			
+			General purpose async file reading
+			When you don't need async/await syntax
+			Legacy codebases
+		
+		2. readFileSync() — Synchronous
+			Blocking. Code stops and waits until the file is fully read before moving on.
+			javascriptconst fs = require('fs');
+			
+			const data = fs.readFileSync('data.txt', 'utf8');
+			console.log(data);
+			
+			console.log('This runs AFTER file is read');
+			Typical scenarios:
+			
+			App startup (e.g., reading config files before server starts)
+			CLI scripts where order matters
+			Simple one-off scripts
+		
+		3. fsPromises.readFile() — Promise-based
+			Non-blocking like the callback version, but uses async/await — cleaner and more modern.
+			javascriptconst fs = require('fs/promises');
+			
+			async function readMyFile() {
+			    try {
+			        const data = await fs.readFile('data.txt', 'utf8');
+			        console.log(data);
+			    } catch (err) {
+			        console.error(err);
+			    }
+			}
+			
+			readMyFile();
+			console.log('This runs BEFORE file is read');
+			Typical scenarios:
+			
+			Modern Node.js apps
+			When you need to read multiple files in sequence or parallel
+			When you want clean, readable async code
+		
+		Quick Comparison Table
+							readFile()			readFileSync()			fsPromises.readFile()
+			-----------------------------------------------------------------------------------------		
+			Blocking?		No					Yes						No
+			Syntax			Callback			Synchronous				async/await
+			Error handling	Callback err		try/catch				try/catch
+			Modern?			Older style			Older style				✅ Recommended
+			Parallel reads?	Yes					No						✅ Yes, Easy with Promise.all
+		
+		Bonus: Reading multiple files in parallel (promises shine here)
+			javascriptconst fs = require('fs/promises');
+			
+			async function readAll() {
+			    const [file1, file2] = await Promise.all([
+			        fs.readFile('data1.txt', 'utf8'),
+			        fs.readFile('data2.txt', 'utf8')
+			    ]);
+			    console.log(file1, file2);
+			}
+			
+		Rule of thumb: 
+			Use fsPromises for modern apps, 
+			readFileSync only at startup/config, 
+			avoid callback-style for new code.
+			
+			so, for read one file: Async(1) and Promise(3) are functionally identical? for more files, Async(1) should read one by one, Promise(3) is parallel. in this case, Promise(3) have better performance?2:14 AMYes, you've got it exactly right! Let me clarify:
+
+		Single file — functionally identical for Async(1) and Promise(3)
+					  Both are non-blocking and do the same job. The only difference is syntax style:
+			Callback → nested, harder to read
+			Promise → cleaner with async/await
+		
+		Multiple files — it depends on how you write it
+			Callback (1) — reads one by one (sequential):
+				fs.readFile('file1.txt', 'utf8', (err, data1) => {
+				    fs.readFile('file2.txt', 'utf8', (err, data2) => {
+				        fs.readFile('file3.txt', 'utf8', (err, data3) => {
+				            // classic "callback hell" 😱
+				        });
+				    });
+				});
+				Each file waits for the previous one to finish.
+		
+			Promise (3) — reads all in parallel:
+				const [file1, file2, file3] = await Promise.all([
+				    fs.readFile('file1.txt', 'utf8'),
+				    fs.readFile('file2.txt', 'utf8'),
+				    fs.readFile('file3.txt', 'utf8')
+				]);
+				All files start reading at the same time. Total time = slowest file, not sum of all files.
+		
+			Performance comparison
+				Imagine each file takes 100ms to read:
+				MethodTotal TimeSequential (callback)~300msParallel (Promise.all)~100ms
+		
+		conclusion:
+			for multiple files, Promise.all has significantly better performance. 
+			This is one of the biggest practical advantages of the promise-based approach.
+
+==================================================================================================
+==================================================================================================
+==================================================================================================
+==================================================================================================
+==================================================================================================
+==================================================================================================
+kill-8080.bat:
+
+	@echo off
+	FOR /F "tokens=5" %%T IN ('netstat -aon ^| findstr :8080') DO (
+	    echo Killing process on port 8080 with PID %%T
+	    taskkill /PID %%T /F
+	)
+	echo Done!
+	pause
+	
+==================================================================================================
+==================================================================================================
+==================================================================================================
+==================================================================================================
+==================================================================================================
+==================================================================================================
+==================================================================================================
+		

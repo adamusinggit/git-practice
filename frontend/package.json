@@ -1,0 +1,37 @@
+{
+  "name": "frontend",
+  "version": "1.0.0",
+  "description": "",
+  "main": "dist/server.js",
+  "scripts": {
+    "dev": "nodemon --watch src --ext ts --exec ts-node src/server.ts",
+    "build": "tsc",
+    "serve": "node dist/server.js",
+    "start": "node dist/server.js",
+    "stop": "taskkill /f /im node.exe 2>nul"
+  },
+  "devDependencies": {
+    "@types/connect-livereload": "^0.6.3",
+    "@types/express": "^4.17.25",
+    "@types/livereload": "^0.9.5",
+    "@types/mssql": "^9.1.9",
+    "@types/multer": "^2.0.0",
+    "@types/node": "^20.19.35",
+    "connect-livereload": "^0.6.1",
+    "livereload": "^0.10.3",
+    "nodemon": "^3.1.14",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.2.2"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "axios": "^1.13.6",
+    "express": "^5.2.1",
+    "mssql": "^12.2.0",
+    "multer": "^2.1.0",
+    "node-cron": "^4.2.1",
+    "pdf-lib": "^1.17.1"
+  }
+}
